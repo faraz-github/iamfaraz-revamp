@@ -1,0 +1,98 @@
+/* globals.css — Auralis design system: light/cream surface, glass framing, motion */
+
+:root {
+  --bg:           #FFF7ED;
+  --surface:      #FFFFFF;
+  --surface-dark: #1C1C1E;
+  --glass-body:   rgba(255, 255, 255, 0.55);
+  --glass-body-2: rgba(255, 255, 255, 0.75);
+
+  --text:         #111827;
+  --text-2:       #4B5563;
+  --text-muted:   #6B7280;
+  --text-soft:    #9CA3AF;
+  --on-dark:      #FFFFFF;
+
+  --primary:      #111827;
+  --tertiary:     #EA580C;
+  --tertiary-2:   #E11D48;
+
+  --border:       rgba(17, 24, 39, 0.08);
+  --border-2:     rgba(17, 24, 39, 0.16);
+  --border-glass: rgba(255, 255, 255, 0.9);
+
+  --d-fast:    150ms;
+  --d-base:    300ms;
+  --d-slow:    800ms;
+  --e-out:     cubic-bezier(0.16, 1, 0.3, 1);
+  --e-in-out:  cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Animations ───────────────────────────────────────────── */
+
+@keyframes availablePulse {
+  0%   { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55); }
+  70%  { box-shadow: 0 0 0 6px rgba(22, 163, 74, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+}
+.available-dot { animation: availablePulse 2.2s ease-in-out infinite; }
+
+@keyframes revealUp    { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes revealRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes revealFade  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scaleIn     { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+@keyframes wordUp      { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
+@keyframes float       { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+  will-change: transform;
+}
+.marquee-track:hover { animation-play-state: paused; }
+
+/* ── Reveal helper classes ── */
+.reveal-up,
+.reveal-right,
+.reveal-scale { will-change: opacity, transform; }
+.reveal-up.paused,
+.reveal-right.paused,
+.reveal-scale.paused { opacity: 0; }
+.reveal-up:not(.paused)    { animation: revealUp    var(--d-slow) var(--e-out) var(--reveal-delay, 0ms) both; }
+.reveal-right:not(.paused) { animation: revealRight var(--d-slow) var(--e-out) var(--reveal-delay, 0ms) both; }
+.reveal-scale:not(.paused) { animation: scaleIn    var(--d-slow) var(--e-out) var(--reveal-delay, 0ms) both; }
+
+/* ── Glass + gradient border shell (Auralis signature) ─────── */
+.glass-shell {
+  position: relative;
+  padding: 1px;
+  background: linear-gradient(to right, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.85) 100%);
+  box-shadow:
+    0 2px 3px -1px rgba(0, 0, 0, 0.10),
+    0 0 0 1px rgba(25, 28, 33, 0.08);
+}
+.glass-shell > .glass-body {
+  position: relative;
+  background: var(--glass-body-2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  height: 100%;
+  width: 100%;
+}
+.glass-shell-light > .glass-body {
+  background: var(--glass-body);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .marquee-track { animation: none; }
+}
