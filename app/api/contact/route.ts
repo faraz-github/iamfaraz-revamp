@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabaseServer } from '@/lib/supabaseServer'
 import { sendEmail, buildAdminNotificationEmail, buildUserConfirmationEmail } from '@/lib/nodemailer'
 import { isValidEmail, checkRateLimit } from '@/lib/utils'
+import { getSetting } from '@/lib/queries'
 
 export async function POST(req: NextRequest) {
   try {
@@ -69,21 +70,28 @@ export async function POST(req: NextRequest) {
 
     // ── Send emails (non-blocking) ───────────
     const adminEmailHtml = buildAdminNotificationEmail(sanitised)
-    const userEmailHtml = buildUserConfirmationEmail(sanitised)
 
-    // Fire both emails in parallel, don't fail the request if they error
-    Promise.all([
+    // Admin notification always goes out. User auto-reply is gated by an
+    // admin toggle (set on the Contacts page → Send auto-reply switch).
+    const autoReplyEnabled = (await getSetting('user_auto_reply_enabled')) === 'true'
+
+    const sends: Promise<unknown>[] = [
       sendEmail({
         to: process.env.ADMIN_EMAIL ?? process.env.GMAIL_USER ?? '',
         subject: `New Contact: ${sanitised.subject}`,
         html: adminEmailHtml,
       }),
-      sendEmail({
+    ]
+
+    if (autoReplyEnabled) {
+      sends.push(sendEmail({
         to: sanitised.email,
         subject: 'I received your message — Faraz Ahmad',
-        html: userEmailHtml,
-      }),
-    ]).catch((err) => console.error('Email send error:', err))
+        html: buildUserConfirmationEmail(sanitised),
+      }))
+    }
+
+    Promise.all(sends).catch((err) => console.error('Email send error:', err))
 
     return NextResponse.json({
       success: true,

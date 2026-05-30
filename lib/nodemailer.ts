@@ -48,7 +48,9 @@ export async function sendEmail({
       text: text ?? html.replace(/<[^>]*>/g, ''),
       html,
     })
-    console.log('Email sent:', info.messageId)
+    if (process.env.NODE_ENV !== 'production') {
+      console.log('Email sent:', info.messageId)
+    }
     return { success: true, messageId: info.messageId }
   } catch (error) {
     console.error('Failed to send email:', error)

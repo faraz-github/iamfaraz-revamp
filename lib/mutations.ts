@@ -255,3 +255,15 @@ export async function updateLastLogin(id: string): Promise<void> {
   if (error) console.error('Failed to update last_login:', error.message)
   // Non-critical, don't throw
 }
+
+// ─────────────────────────────────────────────
+// App settings
+// ─────────────────────────────────────────────
+
+export async function setSetting(key: string, value: string): Promise<void> {
+  const { error } = await supabaseServer
+    .from('app_settings')
+    .upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: 'key' })
+
+  if (error) throw new Error(`Failed to save setting "${key}": ${error.message}`)
+}

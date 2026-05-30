@@ -251,3 +251,24 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     newContacts,
   }
 }
+
+// ─────────────────────────────────────────────
+// App settings (key/value)
+// ─────────────────────────────────────────────
+
+export async function getSetting(key: string): Promise<string | null> {
+  const { data, error } = await supabaseServer
+    .from('app_settings')
+    .select('value')
+    .eq('key', key)
+    .maybeSingle()
+
+  if (error) throw new Error(`Failed to load setting "${key}": ${error.message}`)
+  return data?.value ?? null
+}
+
+export async function getAllSettings(): Promise<Record<string, string>> {
+  const { data, error } = await supabaseServer.from('app_settings').select('key, value')
+  if (error) throw new Error(`Failed to load settings: ${error.message}`)
+  return Object.fromEntries((data ?? []).map((r) => [r.key, r.value]))
+}

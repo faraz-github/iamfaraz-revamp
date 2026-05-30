@@ -153,3 +153,16 @@ UI/UX design with Figma
 Supabase & PostgreSQL databases
 Vercel deployment & CI/CD')
 ON CONFLICT (section) DO NOTHING;
+
+-- ═══════════════════════════════════════════════════
+-- App settings (key/value)
+-- ═══════════════════════════════════════════════════
+CREATE TABLE IF NOT EXISTS app_settings (
+  key        TEXT PRIMARY KEY,
+  value      TEXT NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Default: contact-form auto-reply to submitters is OFF until Gmail B is configured.
+INSERT INTO app_settings (key, value) VALUES ('user_auto_reply_enabled', 'false')
+ON CONFLICT (key) DO NOTHING;
